@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+  <defs>
+    <radialGradient id="bgShoe" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#ECEFF2"/>
+    </radialGradient>
+    <linearGradient id="leather" x1="120" y1="190" x2="480" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#78350F"/>
+      <stop offset="100%" stop-color="#451A03"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bgShoe)"/>
+  <ellipse cx="305" cy="458" rx="195" ry="24" fill="#0F172A" fill-opacity="0.1"/>
+  <!-- Boot Silhouette -->
+  <path d="M135 205C142 185 164 176 190 182L255 196C272 200 285 212 292 232L320 290C340 315 395 322 448 334C482 342 496 364 494 398L125 398V260C125 235 129 218 135 205Z" fill="url(#leather)"/>
+  <!-- Collar padding -->
+  <path d="M136 202C146 182 172 174 205 182L265 198L255 224L132 228L136 202Z" fill="#1B4332"/>
+  <!-- Toe cap & Heel -->
+  <path d="M402 332C448 338 494 352 494 398H402V332Z" fill="#1E293B"/>
+  <path d="M125 318H198V398H125V318Z" fill="#1E293B"/>
+  <!-- Laces -->
+  <path d="M276 232L318 224M290 258L334 250M304 284L350 276M322 308L368 300" stroke="#D97706" stroke-width="7" stroke-linecap="round"/>
+  <!-- Midsole & Vibram Outsole -->
+  <rect x="118" y="396" width="380" height="22" rx="8" fill="#334155"/>
+  <path d="M118 418H498V436H478L468 446H442L432 436H404L394 446H368L358 436H330L320 446H294L284 436H256L246 446H220L210 436H182L172 446H146L136 436H118V418Z" fill="#0F172A"/>
+  <rect x="278" y="401" width="44" height="10" rx="4" fill="#D97706"/>
+</svg>

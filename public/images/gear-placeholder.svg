@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+  <rect width="600" height="600" fill="#F1F5F2"/>
+  <path d="M0 440L155 260L265 375L390 215L600 440V600H0V440Z" fill="#D8E8DF"/>
+  <path d="M90 480L250 290L360 400L475 265L600 480V600H90V480Z" fill="#B7D7C5"/>
+  <circle cx="460" cy="145" r="46" fill="#D97706" fill-opacity="0.22"/>
+  <circle cx="460" cy="145" r="28" fill="#D97706"/>
+  <path d="M190 420L300 220L410 420H190Z" fill="#1B4332"/>
+  <path d="M300 220L352 420H248L300 220Z" fill="#2D6A4F"/>
+  <path d="M276 420L300 345L324 420H276Z" fill="#F8F9FA"/>
+  <text x="300" y="515" text-anchor="middle" fill="#1B4332" font-family="system-ui, sans-serif" font-size="24" font-weight="700">PuncakGear Outdoor</text>
+</svg>

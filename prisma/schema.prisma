@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  RENTED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  email     String    @unique
+  password  String
+  phone     String
+  role      Role      @default(USER)
+  createdAt DateTime  @default(now())
+  bookings  Booking[]
+  reviews   Review[]
+}
+
+model Gear {
+  id             String        @id @default(cuid())
+  name           String
+  slug           String        @unique
+  category       String
+  brand          String
+  description    String
+  specifications String
+  pricePerDay    Int
+  stock          Int
+  condition      String
+  imageUrl       String
+  isFeatured     Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  bookingItems   BookingItem[]
+  reviews        Review[]
+
+  @@index([category])
+  @@index([isFeatured])
+}
+
+model Booking {
+  id              String        @id @default(cuid())
+  bookingCode     String        @unique
+  userId          String
+  startDate       DateTime
+  endDate         DateTime
+  totalDays       Int
+  discountAmount  Int           @default(0)
+  totalPrice      Int
+  guaranteeType   String
+  pickupMethod    String
+  notes           String?
+  paymentProofUrl String?
+  status          BookingStatus @default(PENDING)
+  createdAt       DateTime      @default(now())
+
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items   BookingItem[]
+  reviews Review[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([startDate, endDate])
+}
+
+model BookingItem {
+  id          String @id @default(cuid())
+  bookingId   String
+  gearId      String
+  quantity    Int
+  pricePerDay Int
+  subtotal    Int
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  gear    Gear    @relation(fields: [gearId], references: [id], onDelete: Restrict)
+
+  @@index([bookingId])
+  @@index([gearId])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  userId    String
+  gearId    String
+  bookingId String
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gear    Gear    @relation(fields: [gearId], references: [id], onDelete: Cascade)
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, gearId, bookingId])
+  @@index([gearId])
+}
