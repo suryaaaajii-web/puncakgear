@@ -101,7 +101,7 @@ async function main() {
       pricePerDay: 50000,
       stock: 6,
       condition: "Baru",
-      imageUrl: "/images/gear/tenda-ultralight-2p.svg",
+      imageUrl: "/images/gear/tenda-ultralight-2p.jpg",
       isFeatured: true,
     },
     {
@@ -121,7 +121,7 @@ async function main() {
       pricePerDay: 35000,
       stock: 7,
       condition: "Sangat Baik",
-      imageUrl: "/images/gear/carrier-60l.svg",
+      imageUrl: "/images/gear/carrier-60l.jpg",
       isFeatured: true,
     },
     {
@@ -200,7 +200,7 @@ async function main() {
       pricePerDay: 25000,
       stock: 10,
       condition: "Sangat Baik",
-      imageUrl: "/images/gear/kompor-nesting.svg",
+      imageUrl: "/images/gear/kompor-nesting.jpg",
       isFeatured: true,
     },
     {
