@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
 import { getGearAvailabilityMap } from "./availability";
 import { normalizeUtcDate } from "./pricing";
@@ -39,7 +40,7 @@ export async function queryGearCatalog(params: GearQueryParams) {
   const page = Math.max(1, params.page ?? 1);
   const limit = Math.min(50, Math.max(1, params.limit ?? 12));
 
-  const where: Record<string, unknown> = {};
+  const where: Prisma.GearWhereInput = {};
 
   if (params.category && params.category !== "Semua") {
     where.category = params.category;
@@ -49,15 +50,13 @@ export async function queryGearCatalog(params: GearQueryParams) {
     where.isFeatured = true;
   }
 
+  const priceFilter: Prisma.IntFilter = {};
   if (
     typeof params.minPrice === "number" &&
     !Number.isNaN(params.minPrice) &&
     params.minPrice >= 0
   ) {
-    where.pricePerDay = {
-      ...(typeof where.pricePerDay === "object" ? where.pricePerDay : {}),
-      gte: params.minPrice,
-    };
+    priceFilter.gte = params.minPrice;
   }
 
   if (
@@ -65,19 +64,20 @@ export async function queryGearCatalog(params: GearQueryParams) {
     !Number.isNaN(params.maxPrice) &&
     params.maxPrice > 0
   ) {
-    where.pricePerDay = {
-      ...(typeof where.pricePerDay === "object" ? where.pricePerDay : {}),
-      lte: params.maxPrice,
-    };
+    priceFilter.lte = params.maxPrice;
+  }
+
+  if (Object.keys(priceFilter).length > 0) {
+    where.pricePerDay = priceFilter;
   }
 
   if (params.q && params.q.trim().length > 0) {
     const keyword = params.q.trim();
     where.OR = [
-      { name: { contains: keyword } },
-      { brand: { contains: keyword } },
-      { description: { contains: keyword } },
-      { category: { contains: keyword } },
+      { name: { contains: keyword, mode: "insensitive" } },
+      { brand: { contains: keyword, mode: "insensitive" } },
+      { description: { contains: keyword, mode: "insensitive" } },
+      { category: { contains: keyword, mode: "insensitive" } },
     ];
   }
 

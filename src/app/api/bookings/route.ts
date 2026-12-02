@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { BookingStatus } from "@prisma/client";
+import { BookingStatus, type Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth";
 import { getGearAvailabilityMap } from "@/lib/availability";
@@ -27,7 +27,7 @@ export async function GET(request: Request) {
       );
     }
 
-    const where: Record<string, unknown> = {};
+    const where: Prisma.BookingWhereInput = {};
     if (!all) {
       where.userId = user.id;
     }
@@ -42,9 +42,9 @@ export async function GET(request: Request) {
 
     if (q) {
       where.OR = [
-        { bookingCode: { contains: q } },
-        { user: { name: { contains: q } } },
-        { user: { email: { contains: q } } },
+        { bookingCode: { contains: q, mode: "insensitive" } },
+        { user: { name: { contains: q, mode: "insensitive" } } },
+        { user: { email: { contains: q, mode: "insensitive" } } },
       ];
     }
 

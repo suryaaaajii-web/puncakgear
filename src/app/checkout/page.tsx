@@ -107,13 +107,23 @@ export default function CheckoutPage() {
         method: "POST",
         body: formData,
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        showToast(data.error || "Gagal mengunggah bukti transfer", "error");
+        showToast(
+          res.status === 413
+            ? "Ukuran file terlalu besar (maksimal 3 MB). Perkecil gambar atau tempel URL gambar."
+            : data.error || "Gagal mengunggah bukti transfer",
+          "error"
+        );
         return;
       }
       setPaymentProofUrl(data.url);
-      showToast("Bukti transfer berhasil diunggah!", "success");
+      showToast(
+        data.storage === "base64"
+          ? "Bukti transfer berhasil dilampirkan (Base64)!"
+          : "Bukti transfer berhasil diunggah!",
+        "success"
+      );
     } catch {
       showToast("Terjadi kesalahan saat mengunggah file.", "error");
     } finally {
@@ -313,6 +323,14 @@ export default function CheckoutPage() {
               </button>
             </div>
 
+            <input
+              type="text"
+              value={paymentProofUrl}
+              onChange={(e) => setPaymentProofUrl(e.target.value)}
+              placeholder="Atau tempel URL gambar bukti transfer (https://...)"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-800 focus:border-[#1B4332] focus:outline-none"
+            />
+
             {paymentProofUrl && (
               <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
                 <img
@@ -325,7 +343,9 @@ export default function CheckoutPage() {
                     Bukti transfer terlampir
                   </p>
                   <p className="text-slate-600 truncate max-w-[220px]">
-                    {paymentProofUrl}
+                    {paymentProofUrl.startsWith("data:")
+                      ? "Gambar disematkan (Data URL / Base64)"
+                      : paymentProofUrl}
                   </p>
                 </div>
               </div>

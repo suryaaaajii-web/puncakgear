@@ -207,13 +207,23 @@ export function AdminClient({
         method: "POST",
         body: formData,
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        showToast(data.error || "Gagal mengunggah gambar", "error");
+        showToast(
+          res.status === 413
+            ? "Ukuran file terlalu besar (maksimal 3 MB). Silakan perkecil gambar atau tempel URL."
+            : data.error || "Gagal mengunggah gambar",
+          "error"
+        );
         return;
       }
       setFormImageUrl(data.url);
-      showToast("Gambar alat berhasil diunggah ke public/uploads!", "success");
+      showToast(
+        data.storage === "base64"
+          ? "Gambar alat berhasil disematkan sebagai Data URL (Base64)!"
+          : "Gambar alat berhasil diunggah!",
+        "success"
+      );
     } catch {
       showToast("Gagal mengunggah gambar.", "error");
     } finally {
@@ -986,7 +996,7 @@ export function AdminClient({
               {/* Image Upload or URL */}
               <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
                 <label className="block text-xs font-bold uppercase text-slate-600">
-                  Foto Alat (Upload Lokal atau Input URL)
+                  Foto Alat (Upload Gambar atau Input URL)
                 </label>
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
                   <img
@@ -999,7 +1009,7 @@ export function AdminClient({
                       type="text"
                       value={formImageUrl}
                       onChange={(e) => setFormImageUrl(e.target.value)}
-                      placeholder="/uploads/... atau https://..."
+                      placeholder="/uploads/..., https://..., atau data:image/..."
                       className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs focus:border-[#1B4332] focus:outline-none"
                     />
                     <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1B4332] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#2D6A4F]">
