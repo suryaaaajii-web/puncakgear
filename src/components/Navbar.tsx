@@ -1,200 +1,194 @@
 "use client";
 
+import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
 import {
-  Compass,
-  LayoutDashboard,
+  FilePlus2,
+  FolderKanban,
   LogOut,
   Menu,
-  Mountain,
+  Search,
   ShieldCheck,
-  ShoppingBag,
-  User,
+  UserCircle2,
   X,
 } from "lucide-react";
+import { Logo } from "./Logo";
 import { useAuth } from "./AuthProvider";
-import { useCart } from "./CartProvider";
 
 export function Navbar() {
   const pathname = usePathname();
   const { user, logout } = useAuth();
-  const { totalItemsCount, hydrated } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const navLinks = [
-    { href: "/", label: "Beranda" },
-    { href: "/katalog", label: "Katalog Alat" },
+  const navItems = [
+    { href: "/", label: "Beranda", icon: null },
     {
-      href: "/katalog?category=Paket+Bundling",
-      label: "Paket Hemat",
+      href: "/lacak",
+      label: "Lacak Tiket",
+      icon: <Search className="h-4 w-4" />,
     },
+    ...(user
+      ? [
+          {
+            href: "/laporan-saya",
+            label: "Laporan Saya",
+            icon: <FolderKanban className="h-4 w-4" />,
+          },
+        ]
+      : []),
+    ...(user?.role === "ADMIN"
+      ? [
+          {
+            href: "/admin",
+            label: "Dashboard Admin",
+            icon: <ShieldCheck className="h-4 w-4" />,
+          },
+        ]
+      : []),
   ];
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
-    if (href.includes("?")) return false;
     return pathname.startsWith(href);
   };
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand */}
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4332] text-white shadow-sm transition-transform group-hover:scale-105">
-            <Mountain className="h-5 w-5 text-[#FDE68A]" />
-          </div>
-          <div className="leading-tight">
-            <span className="text-lg font-extrabold tracking-tight text-[#1B4332]">
-              Puncak<span className="text-[#D97706]">Gear</span>
-            </span>
-            <p className="hidden sm:block text-[10px] font-medium text-slate-500">
-              Sewa Alat Gunung & Camping
-            </p>
-          </div>
+        <Link
+          href="/"
+          className="flex items-center focus:outline-none"
+          aria-label="Beranda ReporTrack"
+        >
+          <Logo size="md" />
         </Link>
 
-        {/* Desktop Links */}
+        {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-1">
-          {navLinks.map((link) => (
+          {navItems.map((item) => (
             <Link
-              key={link.href}
-              href={link.href}
-              className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
-                isActive(link.href)
-                  ? "bg-[#1B4332]/10 text-[#1B4332]"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-[#1B4332]"
+              key={item.href}
+              href={item.href}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+                isActive(item.href)
+                  ? "bg-[#0F4C5C]/10 text-[#0F4C5C]"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               }`}
             >
-              {link.label}
+              {item.icon}
+              {item.label}
             </Link>
           ))}
-          {user && (
-            <Link
-              href={user.role === "ADMIN" ? "/admin" : "/dashboard"}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
-                pathname.startsWith("/dashboard") || pathname.startsWith("/admin")
-                  ? "bg-[#1B4332]/10 text-[#1B4332]"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-[#1B4332]"
-              }`}
-            >
-              {user.role === "ADMIN" ? (
-                <>
-                  <ShieldCheck className="h-4 w-4 text-[#D97706]" />
-                  Panel Admin
-                </>
-              ) : (
-                <>
-                  <LayoutDashboard className="h-4 w-4 text-[#1B4332]" />
-                  Pesanan Saya
-                </>
-              )}
-            </Link>
-          )}
         </nav>
 
         {/* Desktop Actions */}
-        <div className="flex items-center gap-2.5">
+        <div className="hidden md:flex items-center gap-2.5">
           <Link
-            href="/keranjang"
-            aria-label="Keranjang Sewa"
-            className="relative flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-[#1B4332]/40 hover:text-[#1B4332] transition-colors"
+            href="/lapor"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#EA580C] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#C2410C] transition-colors"
           >
-            <ShoppingBag className="h-4 w-4 text-[#1B4332]" />
-            <span className="hidden sm:inline">Keranjang</span>
-            {hydrated && totalItemsCount > 0 && (
-              <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#D97706] px-1.5 text-[11px] font-bold text-white">
-                {totalItemsCount}
-              </span>
-            )}
+            <FilePlus2 className="h-4 w-4" />
+            Buat Laporan
           </Link>
 
           {user ? (
-            <div className="hidden md:flex items-center gap-2">
-              <Link
-                href={user.role === "ADMIN" ? "/admin" : "/dashboard"}
-                className="flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-200 transition-colors"
-              >
-                <User className="h-4 w-4 text-[#1B4332]" />
-                <span className="max-w-[130px] truncate">{user.name}</span>
-                {user.role === "ADMIN" && (
-                  <span className="rounded bg-[#1B4332] px-1.5 py-0.5 text-[10px] font-bold text-white">
-                    ADMIN
-                  </span>
-                )}
-              </Link>
+            <div className="flex items-center gap-2 border-l border-slate-200 pl-3 ml-1">
+              <div className="flex items-center gap-2 rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1.5">
+                <UserCircle2 className="h-4 w-4 text-[#0F4C5C]" />
+                <div className="leading-tight">
+                  <p className="text-xs font-semibold text-slate-800 max-w-[130px] truncate">
+                    {user.name}
+                  </p>
+                  <p className="text-[10px] font-medium text-slate-500 uppercase">
+                    {user.role === "ADMIN" ? "Petugas / Admin" : "Warga"}
+                  </p>
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={logout}
                 title="Keluar"
-                className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-colors"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition-colors"
               >
-                <LogOut className="h-4 w-4" />
+                <LogOut className="h-3.5 w-3.5" />
+                Keluar
               </button>
             </div>
           ) : (
-            <div className="hidden md:flex items-center gap-2">
+            <div className="flex items-center gap-2 border-l border-slate-200 pl-3 ml-1">
               <Link
-                href="/login"
-                className="rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
+                href="/masuk"
+                className="rounded-lg px-3 py-2 text-sm font-semibold text-[#0F4C5C] hover:bg-slate-100 transition-colors"
               >
                 Masuk
               </Link>
               <Link
-                href="/register"
-                className="rounded-xl bg-[#D97706] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#B45309] transition-colors"
+                href="/daftar"
+                className="rounded-lg border border-[#0F4C5C] px-3 py-1.5 text-sm font-semibold text-[#0F4C5C] hover:bg-[#0F4C5C] hover:text-white transition-colors"
               >
                 Daftar
               </Link>
             </div>
           )}
+        </div>
 
-          {/* Mobile Menu Toggle */}
+        {/* Mobile Toggle */}
+        <div className="flex md:hidden items-center gap-2">
+          <Link
+            href="/lapor"
+            className="inline-flex items-center gap-1 rounded-lg bg-[#EA580C] px-3 py-1.5 text-xs font-semibold text-white"
+          >
+            <FilePlus2 className="h-3.5 w-3.5" />
+            Lapor
+          </Link>
           <button
             type="button"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-label="Toggle Menu"
-            className="md:hidden rounded-xl border border-slate-200 p-2 text-slate-700 hover:bg-slate-100"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label="Buka menu navigasi"
+            className="rounded-lg border border-slate-200 p-2 text-slate-700 hover:bg-slate-100"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
           </button>
         </div>
       </div>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100"
-            >
-              <Compass className="h-4 w-4 text-[#1B4332]" />
-              {link.label}
-            </Link>
-          ))}
-
-          {user ? (
-            <>
+        <div className="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2">
+          <div className="space-y-1">
+            {navItems.map((item) => (
               <Link
-                href={user.role === "ADMIN" ? "/admin" : "/dashboard"}
+                key={item.href}
+                href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#1B4332] bg-[#1B4332]/5"
+                className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold ${
+                  isActive(item.href)
+                    ? "bg-[#0F4C5C]/10 text-[#0F4C5C]"
+                    : "text-slate-700 hover:bg-slate-100"
+                }`}
               >
-                {user.role === "ADMIN" ? (
-                  <ShieldCheck className="h-4 w-4 text-[#D97706]" />
-                ) : (
-                  <LayoutDashboard className="h-4 w-4 text-[#1B4332]" />
-                )}
-                {user.role === "ADMIN" ? "Panel Admin" : "Dashboard Pesanan Saya"}
+                {item.icon}
+                {item.label}
               </Link>
-              <div className="pt-2 border-t border-slate-100 flex items-center justify-between px-3">
-                <div className="text-xs text-slate-600">
-                  Masuk sebagai <strong className="text-slate-900">{user.name}</strong>
+            ))}
+          </div>
+
+          <div className="border-t border-slate-200 pt-3">
+            {user ? (
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">
+                    {user.name}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    {user.email} · {user.role === "ADMIN" ? "Admin" : "Warga"}
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -202,31 +196,31 @@ export function Navbar() {
                     setMobileOpen(false);
                     logout();
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-600"
+                  className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   Keluar
                 </button>
               </div>
-            </>
-          ) : (
-            <div className="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2">
-              <Link
-                href="/login"
-                onClick={() => setMobileOpen(false)}
-                className="rounded-xl border border-slate-200 py-2.5 text-center text-sm font-semibold text-slate-700"
-              >
-                Masuk
-              </Link>
-              <Link
-                href="/register"
-                onClick={() => setMobileOpen(false)}
-                className="rounded-xl bg-[#D97706] py-2.5 text-center text-sm font-semibold text-white"
-              >
-                Daftar
-              </Link>
-            </div>
-          )}
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  href="/masuk"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg border border-slate-300 py-2 text-center text-sm font-semibold text-slate-700"
+                >
+                  Masuk
+                </Link>
+                <Link
+                  href="/daftar"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg bg-[#0F4C5C] py-2 text-center text-sm font-semibold text-white"
+                >
+                  Daftar Akun
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </header>

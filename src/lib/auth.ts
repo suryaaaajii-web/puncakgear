@@ -3,12 +3,12 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { prisma } from "./prisma";
 
-export const SESSION_COOKIE_NAME = "puncakgear_session";
+export const SESSION_COOKIE_NAME = "reportrack_session";
 const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
 function getJwtSecret(): Uint8Array {
   const secret =
-    process.env.AUTH_SECRET || "puncakgear-local-dev-secret-2026-forest-green";
+    process.env.AUTH_SECRET || "reportrack-local-dev-secret-2026-civic-teal";
   return new TextEncoder().encode(secret);
 }
 
@@ -23,7 +23,6 @@ export interface AuthUser {
   id: string;
   name: string;
   email: string;
-  phone: string;
   role: "USER" | "ADMIN";
   createdAt: Date;
 }
@@ -124,7 +123,6 @@ export async function getSessionUser(): Promise<AuthUser | null> {
       id: true,
       name: true,
       email: true,
-      phone: true,
       role: true,
       createdAt: true,
     },

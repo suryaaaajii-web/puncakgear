@@ -1,114 +1,83 @@
-export const GEAR_CATEGORIES = [
-  "Tenda",
-  "Carrier",
-  "Sleeping System",
-  "Alat Masak",
-  "Sepatu & Apparel",
-  "Penerangan",
-  "Paket Bundling",
-] as const;
+import { Category, ReportStatus, Urgency } from "@prisma/client";
 
-export type GearCategory = (typeof GEAR_CATEGORIES)[number];
-
-export const GEAR_CONDITIONS = ["Baru", "Sangat Baik", "Baik"] as const;
-
-export const GUARANTEE_TYPES = [
-  { value: "KTP", label: "KTP (Kartu Tanda Penduduk)" },
-  { value: "KTM", label: "KTM (Kartu Tanda Mahasiswa)" },
-  { value: "SIM", label: "SIM (Surat Izin Mengemudi)" },
-] as const;
-
-export const PICKUP_METHODS = [
-  {
-    value: "Ambil di Basecamp",
-    label: "Ambil di Basecamp PuncakGear",
-    description: "Jl. Kaliurang KM 9.5, Sleman, Yogyakarta (Gratis & cek alat langsung)",
-  },
-  {
-    value: "Antar Kurir",
-    label: "Antar Kurir Lokal",
-    description: "Pengantaran area kota & basecamp pendakian terdekat (bayar di tempat / konfirmasi admin)",
-  },
-] as const;
-
-export const BOOKING_STATUS_LABELS: Record<
-  string,
-  { label: string; badgeClass: string; description: string }
-> = {
-  PENDING: {
-    label: "Menunggu Konfirmasi",
-    badgeClass: "bg-amber-100 text-amber-800 border-amber-200",
-    description: "Pesanan diterima dan sedang menunggu verifikasi admin.",
-  },
-  CONFIRMED: {
-    label: "Dikonfirmasi",
-    badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
-    description: "Pesanan terverifikasi dan alat sudah disiapkan untuk tanggal sewa.",
-  },
-  RENTED: {
-    label: "Sedang Disewa",
-    badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
-    description: "Alat telah diserahkan ke penyewa dan sedang dalam masa sewa.",
-  },
-  COMPLETED: {
-    label: "Selesai",
-    badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
-    description: "Alat sudah dikembalikan dalam kondisi baik. Silakan beri ulasan!",
-  },
-  CANCELLED: {
-    label: "Dibatalkan",
-    badgeClass: "bg-rose-100 text-rose-700 border-rose-200",
-    description: "Pesanan dibatalkan dan kuota stok telah dikembalikan.",
-  },
+export const CATEGORY_LABELS: Record<Category, string> = {
+  JALAN_TROTOAR: "Jalan & Trotoar",
+  PENERANGAN: "Penerangan Jalan",
+  AIR_SANITASI: "Air & Sanitasi",
+  GEDUNG_FASILITAS: "Gedung & Fasilitas Umum",
+  KEBERSIHAN: "Kebersihan & Sampah",
+  KEAMANAN: "Keamanan & Rambu",
 };
 
-export const ACTIVE_BOOKING_STATUSES = ["PENDING", "CONFIRMED", "RENTED"] as const;
+export const CATEGORY_OPTIONS: { value: Category; label: string; description: string }[] = [
+  {
+    value: "JALAN_TROTOAR",
+    label: "Jalan & Trotoar",
+    description: "Jalan berlubang, aspal rusak, trotoar ambles, atau akses disabilitas.",
+  },
+  {
+    value: "PENERANGAN",
+    label: "Penerangan Jalan",
+    description: "Lampu PJU padam, kabel menjuntai, atau tiang lampu rusak.",
+  },
+  {
+    value: "AIR_SANITASI",
+    label: "Air & Sanitasi",
+    description: "Drainase tersumbat, banjir lokal, pipa bocor, atau fasilitas air publik.",
+  },
+  {
+    value: "GEDUNG_FASILITAS",
+    label: "Gedung & Fasilitas Umum",
+    description: "Halte, taman kota, puskesmas, balai warga, atau bangku taman rusak.",
+  },
+  {
+    value: "KEBERSIHAN",
+    label: "Kebersihan & Sampah",
+    description: "Tumpukan sampah liar, TPS penuh, atau kebersihan area publik.",
+  },
+  {
+    value: "KEAMANAN",
+    label: "Keamanan & Rambu",
+    description: "Rambu lalu lintas rusak, cermin tikungan miring, atau pagar pengaman.",
+  },
+];
 
-export const DISCOUNT_THRESHOLD_DAYS = 3;
-export const LONG_RENTAL_DISCOUNT_RATE = 0.1;
+export const STATUS_LABELS: Record<ReportStatus, string> = {
+  MENUNGGU: "Menunggu",
+  DIPROSES: "Diproses",
+  SELESAI: "Selesai",
+  DITOLAK: "Ditolak",
+};
 
-export function formatRupiah(amount: number): string {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
+export const STATUS_DESCRIPTIONS: Record<ReportStatus, string> = {
+  MENUNGGU: "Laporan masuk dan menunggu verifikasi petugas.",
+  DIPROSES: "Laporan sedang ditindaklanjuti di lapangan.",
+  SELESAI: "Perbaikan telah selesai dilaksanakan.",
+  DITOLAK: "Laporan tidak dapat diproses atau di luar kewenangan.",
+};
 
-export function formatDateID(dateInput: Date | string): string {
-  const date = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+export const URGENCY_LABELS: Record<Urgency, string> = {
+  RENDAH: "Rendah",
+  SEDANG: "Sedang",
+  TINGGI: "Tinggi",
+};
+
+export function formatDateId(dateInput: Date | string): string {
+  const d = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
   return new Intl.DateTimeFormat("id-ID", {
     day: "numeric",
     month: "short",
     year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
+  }).format(d);
 }
 
-export function parseSpecifications(raw: string): Record<string, string> {
-  if (!raw) return {};
-  try {
-    const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      const result: Record<string, string> = {};
-      for (const [k, v] of Object.entries(parsed)) {
-        result[String(k)] = String(v);
-      }
-      return result;
-    }
-  } catch {
-    // Fallback to key: value line parsing
-    const result: Record<string, string> = {};
-    for (const line of raw.split("\n")) {
-      const idx = line.indexOf(":");
-      if (idx > 0) {
-        const key = line.slice(0, idx).trim();
-        const val = line.slice(idx + 1).trim();
-        if (key && val) result[key] = val;
-      }
-    }
-    return result;
-  }
-  return {};
+export function formatDateTimeId(dateInput: Date | string): string {
+  const d = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(d);
 }

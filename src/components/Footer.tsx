@@ -1,88 +1,77 @@
+import React from "react";
 import Link from "next/link";
-import { MapPin, Mountain, Phone, Clock } from "lucide-react";
+import { Logo } from "./Logo";
 
 export function Footer() {
   return (
-    <footer className="no-print mt-auto bg-[#1B4332] text-slate-100">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
-          <div className="md:col-span-2 space-y-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10">
-                <Mountain className="h-5 w-5 text-[#FDE68A]" />
-              </div>
-              <span className="text-xl font-extrabold tracking-tight text-white">
-                Puncak<span className="text-[#F59E0B]">Gear</span>
-              </span>
-            </div>
-            <p className="max-w-md text-sm text-emerald-100/80 leading-relaxed">
-              Platform penyewaan perlengkapan mendaki gunung dan camping terpercaya.
-              Semua alat selalu dicuci, disterilkan, dan dicek kelayakannya sebelum
-              menemani perjalanan Anda ke puncak.
+    <footer className="border-t border-slate-200 bg-[#0F4C5C] text-slate-100">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+          <div>
+            <Logo variant="light" size="md" />
+            <p className="mt-3 text-sm text-slate-200/90 leading-relaxed max-w-sm">
+              Portal pengaduan masyarakat dan pelacakan perbaikan fasilitas
+              publik secara transparan, akuntabel, dan real-time.
             </p>
           </div>
 
-          <div className="space-y-3">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[#FDE68A]">
-              Jelajahi
+          <div>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+              Navigasi Cepat
             </h3>
-            <ul className="space-y-2 text-sm text-emerald-100/85">
+            <ul className="mt-3 space-y-2 text-sm">
               <li>
-                <Link href="/katalog" className="hover:text-white transition-colors">
-                  Semua Katalog Alat
+                <Link
+                  href="/"
+                  className="text-slate-100 hover:text-white hover:underline"
+                >
+                  Beranda & Feed Laporan
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/katalog?category=Tenda"
-                  className="hover:text-white transition-colors"
+                  href="/lapor"
+                  className="text-slate-100 hover:text-white hover:underline"
                 >
-                  Sewa Tenda Gunung
+                  Buat Laporan Baru
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/katalog?category=Carrier"
-                  className="hover:text-white transition-colors"
+                  href="/lacak"
+                  className="text-slate-100 hover:text-white hover:underline"
                 >
-                  Sewa Carrier & Tas
+                  Lacak Kode Tiket
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/katalog?category=Paket+Bundling"
-                  className="hover:text-white transition-colors"
+                  href="/laporan-saya"
+                  className="text-slate-100 hover:text-white hover:underline"
                 >
-                  Paket Hemat Bundling
+                  Laporan Saya
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div className="space-y-3">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[#FDE68A]">
-              Basecamp & Layanan
+          <div>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+              Komitmen Layanan Publik
             </h3>
-            <ul className="space-y-2.5 text-sm text-emerald-100/85">
-              <li className="flex items-start gap-2">
-                <MapPin className="h-4 w-4 text-[#F59E0B] shrink-0 mt-0.5" />
-                <span>Jl. Kaliurang KM 9.5, Sleman, Yogyakarta</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Phone className="h-4 w-4 text-[#F59E0B] shrink-0" />
-                <span>0812-3456-7890 (WhatsApp Basecamp)</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-[#F59E0B] shrink-0" />
-                <span>Buka Setiap Hari: 06.00 – 22.00 WIB</span>
-              </li>
-            </ul>
+            <p className="mt-3 text-sm text-slate-200/90 leading-relaxed">
+              Setiap laporan memperoleh kode tiket unik dan riwayat tindak
+              lanjut resmi yang dapat dipantau oleh seluruh warga.
+            </p>
+            <p className="mt-3 text-xs text-slate-300">
+              Layanan Pengaduan Terbuka · Dukungan Warga & Petugas Lapangan
+            </p>
           </div>
         </div>
 
-        <div className="mt-10 border-t border-white/15 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-emerald-100/70">
-          <p>© {new Date().getFullYear()} PuncakGear Indonesia. Siap Mendaki Tanpa Ribet.</p>
-          <p>Promo Otomatis: Sewa &gt; 3 hari langsung diskon 10%</p>
+        <div className="mt-8 border-t border-white/15 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-300">
+          <p>© {new Date().getFullYear()} ReporTrack. Portal Transparansi Fasilitas Publik.</p>
+          <p>Dibangun dengan semangat Civic Tech Indonesia.</p>
         </div>
       </div>
     </footer>

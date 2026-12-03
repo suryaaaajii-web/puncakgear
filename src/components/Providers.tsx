@@ -3,7 +3,6 @@
 import React from "react";
 import { ToastProvider } from "./ToastProvider";
 import { AuthProvider, ClientUser } from "./AuthProvider";
-import { CartProvider } from "./CartProvider";
 
 export function Providers({
   initialUser,
@@ -14,9 +13,7 @@ export function Providers({
 }) {
   return (
     <ToastProvider>
-      <AuthProvider initialUser={initialUser}>
-        <CartProvider>{children}</CartProvider>
-      </AuthProvider>
+      <AuthProvider initialUser={initialUser}>{children}</AuthProvider>
     </ToastProvider>
   );
 }

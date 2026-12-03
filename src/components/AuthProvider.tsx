@@ -13,7 +13,6 @@ export interface ClientUser {
   id: string;
   name: string;
   email: string;
-  phone: string;
   role: "USER" | "ADMIN";
 }
 

@@ -1,295 +1,216 @@
+import React from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
-  Backpack,
-  BedDouble,
-  CalendarCheck2,
   CheckCircle2,
-  Flame,
-  Flashlight,
-  Footprints,
-  MapPinned,
-  Package,
+  ClipboardList,
+  Clock,
+  FilePlus2,
+  Search,
   ShieldCheck,
-  Sparkles,
-  Star,
-  Tent,
+  TrendingUp,
 } from "lucide-react";
-import { GEAR_CATEGORIES } from "@/lib/constants";
-import { getCategoryCounts, queryGearCatalog } from "@/lib/gear-queries";
-import { GearCard } from "@/components/GearCard";
-import { HeroSearchForm } from "@/components/HeroSearchForm";
+import { getSessionUser } from "@/lib/auth";
+import { getPublicStats, listReports } from "@/lib/report-queries";
+import { HomeFeedClient } from "@/components/HomeFeedClient";
 
 export const dynamic = "force-dynamic";
 
-const CATEGORY_ICONS: Record<string, React.ReactNode> = {
-  Tenda: <Tent className="h-6 w-6" />,
-  Carrier: <Backpack className="h-6 w-6" />,
-  "Sleeping System": <BedDouble className="h-6 w-6" />,
-  "Alat Masak": <Flame className="h-6 w-6" />,
-  "Sepatu & Apparel": <Footprints className="h-6 w-6" />,
-  Penerangan: <Flashlight className="h-6 w-6" />,
-  "Paket Bundling": <Package className="h-6 w-6" />,
-};
-
 export default async function HomePage() {
-  const [featuredResult, bundleResult, categoryCounts] = await Promise.all([
-    queryGearCatalog({ featured: true, limit: 6, sort: "rating" }),
-    queryGearCatalog({ category: "Paket Bundling", limit: 4 }),
-    getCategoryCounts(),
+  const sessionUser = await getSessionUser();
+  const [stats, initialReports] = await Promise.all([
+    getPublicStats(),
+    listReports({
+      currentUserId: sessionUser?.id ?? null,
+      sort: "latest",
+    }),
   ]);
 
-  const steps = [
-    {
-      num: "01",
-      title: "Pilih Alat & Tanggal",
-      desc: "Tentukan tanggal pendakian Anda. Sistem otomatis menghitung sisa stok yang tersedia secara real-time.",
-      icon: <CalendarCheck2 className="h-6 w-6 text-[#D97706]" />,
-    },
-    {
-      num: "02",
-      title: "Checkout & Jaminan",
-      desc: "Sewa lebih dari 3 hari langsung dapat diskon 10%. Pilih jaminan identitas (KTP/KTM/SIM) & metode ambil.",
-      icon: <ShieldCheck className="h-6 w-6 text-[#D97706]" />,
-    },
-    {
-      num: "03",
-      title: "Ambil di Basecamp / Kurir",
-      desc: "Cek alat bersama tim kami di Basecamp atau pesan antar kurir lokal sebelum berangkat ke jalur pendakian.",
-      icon: <MapPinned className="h-6 w-6 text-[#D97706]" />,
-    },
-    {
-      num: "04",
-      title: "Kembalikan & Beri Ulasan",
-      desc: "Setelah turun gunung, kembalikan alat dengan mudah lalu bagikan ulasan pengalaman Anda untuk pendaki lain.",
-      icon: <Star className="h-6 w-6 text-[#D97706]" />,
-    },
-  ];
-
   return (
-    <div className="pb-16">
-      {/* HERO SECTION */}
-      <section className="relative overflow-hidden bg-[#1B4332]">
+    <div>
+      {/* Hero Section */}
+      <section className="relative overflow-hidden bg-[#0F4C5C] text-white">
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-45"
-          style={{ backgroundImage: "url('/images/hero-mountain.jpg')" }}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 20% 20%, #94D2BD 0%, transparent 45%), radial-gradient(circle at 85% 80%, #EA580C 0%, transparent 40%)",
+          }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#1B4332]/85 via-[#1B4332]/75 to-[#1B4332]" />
-
-        <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-          <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-[#FDE68A] backdrop-blur-sm border border-white/15">
-              <Sparkles className="h-3.5 w-3.5" />
-              Promo Pendakian: Sewa &gt; 3 Hari Otomatis Diskon 10%
-            </span>
-            <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-5xl leading-tight">
-              Sewa Alat Mendaki Gunung,{" "}
-              <span className="text-[#F59E0B]">Siap Berangkat</span> Tanpa Ribet.
-            </h1>
-            <p className="mt-4 text-base sm:text-lg text-emerald-50/90 leading-relaxed max-w-2xl">
-              Cek stok tanggal secara real-time, pilih perlengkapan gunung
-              bersih terawat dari brand terpercaya, dan cetak nota booking dalam
-              hitungan menit.
-            </p>
-          </div>
-
-          <HeroSearchForm />
-
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-emerald-100/90">
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-[#F59E0B]" />
-              Anti Over-Booking Real-Time
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-[#F59E0B]" />
-              Alat Steril &amp; Siap Pakai
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-[#F59E0B]" />
-              Jaminan Fleksibel (KTP / KTM / SIM)
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* CATEGORIES SECTION */}
-      <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#D97706]">
-              Kategori Perlengkapan
-            </p>
-            <h2 className="mt-1 text-2xl font-extrabold text-[#1E293B]">
-              Cari Sesuai Kebutuhan Pendakian
-            </h2>
-          </div>
-          <Link
-            href="/katalog"
-            className="hidden sm:inline-flex items-center gap-1 text-sm font-bold text-[#1B4332] hover:text-[#D97706] transition-colors"
-          >
-            Semua Katalog
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
-          {GEAR_CATEGORIES.map((category) => (
-            <Link
-              key={category}
-              href={`/katalog?category=${encodeURIComponent(category)}`}
-              className="group flex flex-col items-center justify-center rounded-2xl border border-slate-200/80 bg-white p-4 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#1B4332]/40 hover:shadow-md"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#1B4332]/10 text-[#1B4332] group-hover:bg-[#1B4332] group-hover:text-white transition-colors">
-                {CATEGORY_ICONS[category] ?? <Package className="h-6 w-6" />}
+        <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-7">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-slate-100 backdrop-blur-sm">
+                <ShieldCheck className="h-4 w-4 text-[#FB923C]" />
+                Portal Transparansi Fasilitas Publik
               </div>
-              <span className="mt-3 text-xs font-bold text-slate-800 group-hover:text-[#1B4332]">
-                {category}
-              </span>
-              <span className="mt-0.5 text-[11px] text-slate-500">
-                {categoryCounts[category] ?? 0} item
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* FEATURED GEAR SECTION */}
-      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#D97706]">
-              Pilihan Favorit Pendaki
-            </p>
-            <h2 className="mt-1 text-2xl font-extrabold text-[#1E293B]">
-              Alat Unggulan PuncakGear
-            </h2>
-          </div>
-          <Link
-            href="/katalog"
-            className="inline-flex items-center gap-1 text-sm font-bold text-[#1B4332] hover:text-[#D97706] transition-colors"
-          >
-            Lihat Semua
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {featuredResult.items.map((gear) => (
-            <GearCard key={gear.id} gear={gear} />
-          ))}
-        </div>
-      </section>
-
-      {/* PAKET HEMAT PENDAKIAN SECTION */}
-      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
-        <div className="overflow-hidden rounded-3xl bg-[#1B4332] text-white shadow-xl">
-          <div className="grid grid-cols-1 lg:grid-cols-12">
-            <div className="p-8 sm:p-10 lg:col-span-7 flex flex-col justify-center">
-              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#D97706] px-3 py-1 text-xs font-bold text-white">
-                <Package className="h-3.5 w-3.5" />
-                Paket Hemat Pendakian
-              </span>
-              <h2 className="mt-4 text-2xl sm:text-3xl font-extrabold leading-tight">
-                Lebih Hemat dengan Paket Bundling Lengkap
-              </h2>
-              <p className="mt-3 text-sm sm:text-base text-emerald-100/85 leading-relaxed">
-                Tidak perlu repot memilih satu per satu! Paket Solo Hiker dan
-                Paket Berdua sudah mencakup tenda, carrier, sleeping system,
-                kompor nesting, hingga headlamp dengan tarif bundling lebih
-                hemat hingga 20% — ditambah ekstra diskon 10% untuk sewa lebih
-                dari 3 hari.
+              <h1 className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.15]">
+                Laporkan Kerusakan Fasilitas Publik,{" "}
+                <span className="text-[#FB923C]">Lacak Perbaikannya</span>{" "}
+                Secara Terbuka.
+              </h1>
+              <p className="mt-4 max-w-2xl text-base sm:text-lg text-slate-200 leading-relaxed">
+                Dari jalan berlubang, lampu PJU padam, hingga drainase tersumbat.
+                Setiap laporan mendapat kode tiket resmi dan pembaruan status
+                langsung dari petugas di lapangan.
               </p>
 
-              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {bundleResult.items.map((bundle) => (
-                  <Link
-                    key={bundle.id}
-                    href={`/alat/${bundle.slug}`}
-                    className="group rounded-2xl bg-white/10 p-4 border border-white/15 hover:bg-white/15 transition-colors"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#FDE68A]">
-                        {bundle.brand}
-                      </span>
-                      <span className="text-xs text-emerald-100/80">
-                        Stok {bundle.stock} set
-                      </span>
-                    </div>
-                    <h3 className="mt-1 font-bold text-white group-hover:text-[#FDE68A] transition-colors">
-                      {bundle.name}
-                    </h3>
-                    <p className="mt-2 text-sm font-extrabold text-[#F59E0B]">
-                      Rp {bundle.pricePerDay.toLocaleString("id-ID")}{" "}
-                      <span className="text-xs font-normal text-emerald-100">
-                        / hari
-                      </span>
-                    </p>
-                  </Link>
-                ))}
-              </div>
-
-              <div className="mt-6">
+              <div className="mt-7 flex flex-wrap items-center gap-3.5">
                 <Link
-                  href="/katalog?category=Paket+Bundling"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#D97706] px-5 py-3 text-sm font-bold text-white shadow-md hover:bg-[#B45309] transition-colors"
+                  href="/lapor"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#EA580C] px-6 py-3.5 text-sm sm:text-base font-bold text-white shadow-lg shadow-orange-950/30 hover:bg-[#C2410C] transition-all"
                 >
-                  Jelajahi Semua Paket Bundling
-                  <ArrowRight className="h-4 w-4" />
+                  <FilePlus2 className="h-5 w-5" />
+                  Buat Laporan Sekarang
                 </Link>
+                <a
+                  href="#feed-laporan"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3.5 text-sm sm:text-base font-semibold text-white hover:bg-white/20 transition-colors"
+                >
+                  Lihat Daftar Laporan
+                </a>
               </div>
             </div>
 
-            <div className="relative min-h-[260px] lg:col-span-5">
-              <img
-                src="/images/bundle-adventure.jpg"
-                alt="Paket Hemat Pendakian PuncakGear"
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1B4332]/70 via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#1B4332]/60" />
+            {/* Quick Ticket Tracker Box */}
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl border border-white/15 bg-white p-6 text-slate-900 shadow-2xl">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F4C5C]/10 text-[#0F4C5C]">
+                    <Search className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-base font-bold text-slate-900">
+                      Lacak Kode Tiket
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      Cek progres perbaikan tanpa perlu login
+                    </p>
+                  </div>
+                </div>
+
+                <form action="/lacak" method="GET" className="mt-4 space-y-3">
+                  <div>
+                    <label
+                      htmlFor="hero-ticket-input"
+                      className="block text-xs font-semibold text-slate-600 mb-1.5"
+                    >
+                      Masukkan Kode Tiket Pengaduan
+                    </label>
+                    <input
+                      id="hero-ticket-input"
+                      name="kode"
+                      type="text"
+                      required
+                      placeholder="RT-2026-001"
+                      className="w-full rounded-xl border border-slate-300 bg-[#F8FAFC] px-4 py-3 font-mono text-sm font-semibold uppercase text-slate-900 placeholder:normal-case placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 focus:border-[#0F4C5C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]/20"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F4C5C] px-5 py-3 text-sm font-bold text-white hover:bg-[#0A3642] transition-colors cursor-pointer"
+                  >
+                    <Search className="h-4 w-4" />
+                    Lacak Progres Tiket
+                  </button>
+                </form>
+
+                <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3.5 text-xs text-slate-500">
+                  <span>Contoh cepat:</span>
+                  {["RT-2026-001", "RT-2026-002", "RT-2026-003"].map((code) => (
+                    <Link
+                      key={code}
+                      href={`/lacak?kode=${code}`}
+                      className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0F4C5C] hover:bg-[#0F4C5C] hover:text-white transition-colors"
+                    >
+                      {code}
+                    </Link>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 4 STEPS GUIDE */}
-      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#D97706]">
-            Panduan Penyewaan
-          </p>
-          <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-[#1E293B]">
-            4 Langkah Mudah Menyewa di PuncakGear
-          </h2>
-          <p className="mt-2 text-sm text-slate-600">
-            Proses transparan mulai dari cek ketersediaan tanggal hingga cetak
-            nota booking.
-          </p>
-        </div>
-
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map((step) => (
-            <div
-              key={step.num}
-              className="relative rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 border border-amber-100">
-                  {step.icon}
-                </div>
-                <span className="text-2xl font-extrabold text-slate-200">
-                  {step.num}
-                </span>
-              </div>
-              <h3 className="mt-4 text-base font-bold text-[#1E293B]">
-                {step.title}
-              </h3>
-              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                {step.desc}
-              </p>
+      {/* Real-time Stats Strip */}
+      <section className="mx-auto max-w-7xl px-4 -mt-7 relative z-10 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Total Laporan Masuk
+              </span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0F4C5C]/10 text-[#0F4C5C]">
+                <ClipboardList className="h-4 w-4" />
+              </span>
             </div>
-          ))}
+            <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">
+              {stats.totalReports}
+            </p>
+            <p className="mt-0.5 text-xs text-slate-500">
+              {stats.waitingCount} menunggu verifikasi
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Sedang Diproses
+              </span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                <Clock className="h-4 w-4" />
+              </span>
+            </div>
+            <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-blue-700">
+              {stats.inProgressCount}
+            </p>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Ditangani tim lapangan
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Selesai Ditangani
+              </span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                <CheckCircle2 className="h-4 w-4" />
+              </span>
+            </div>
+            <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-emerald-700">
+              {stats.resolvedCount}
+            </p>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Tuntas dengan bukti foto
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Tingkat Penyelesaian
+              </span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-50 text-[#EA580C]">
+                <TrendingUp className="h-4 w-4" />
+              </span>
+            </div>
+            <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#0F4C5C]">
+              {stats.completionRate}%
+            </p>
+            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="h-full rounded-full bg-emerald-500 transition-all"
+                style={{ width: `${stats.completionRate}%` }}
+              />
+            </div>
+          </div>
         </div>
       </section>
+
+      {/* Public Report Feed */}
+      <HomeFeedClient initialReports={initialReports} />
     </div>
   );
 }

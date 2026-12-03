@@ -13,9 +13,9 @@ const jakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "PuncakGear — Platform Sewa Alat Mendaki Gunung & Camping",
+  title: "ReporTrack — Portal Pengaduan & Pelacakan Perbaikan Fasilitas Publik",
   description:
-    "Sewa tenda, carrier, sleeping bag, kompor portable, hingga paket bundling pendakian berkualitas dengan cek stok tanggal real-time.",
+    "Laporkan kerusakan fasilitas publik dengan mudah, dukung laporan warga, dan pantau progres perbaikan secara transparan dengan kode tiket real-time.",
 };
 
 export default async function RootLayout({
@@ -29,14 +29,13 @@ export default async function RootLayout({
         id: sessionUser.id,
         name: sessionUser.name,
         email: sessionUser.email,
-        phone: sessionUser.phone,
         role: sessionUser.role,
       }
     : null;
 
   return (
     <html lang="id" className={`${jakartaSans.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-[#F8F9FA] text-[#1E293B]">
+      <body className="min-h-full flex flex-col bg-[#F8FAFC] text-[#0F172A]">
         <Providers initialUser={initialUser}>
           <Navbar />
           <main className="flex-1">{children}</main>

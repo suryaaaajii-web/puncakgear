@@ -12,12 +12,26 @@ enum Role {
   ADMIN
 }
 
-enum BookingStatus {
-  PENDING
-  CONFIRMED
-  RENTED
-  COMPLETED
-  CANCELLED
+enum Category {
+  JALAN_TROTOAR
+  PENERANGAN
+  AIR_SANITASI
+  GEDUNG_FASILITAS
+  KEBERSIHAN
+  KEAMANAN
+}
+
+enum Urgency {
+  RENDAH
+  SEDANG
+  TINGGI
+}
+
+enum ReportStatus {
+  MENUNGGU
+  DIPROSES
+  SELESAI
+  DITOLAK
 }
 
 model User {
@@ -25,87 +39,78 @@ model User {
   name      String
   email     String    @unique
   password  String
-  phone     String
   role      Role      @default(USER)
   createdAt DateTime  @default(now())
-  bookings  Booking[]
-  reviews   Review[]
+
+  reports   Report[]
+  upvotes   Upvote[]
+  comments  Comment[]
 }
 
-model Gear {
-  id             String        @id @default(cuid())
-  name           String
-  slug           String        @unique
-  category       String
-  brand          String
-  description    String
-  specifications String
-  pricePerDay    Int
-  stock          Int
-  condition      String
-  imageUrl       String
-  isFeatured     Boolean       @default(false)
-  createdAt      DateTime      @default(now())
-  bookingItems   BookingItem[]
-  reviews        Review[]
+model Report {
+  id               String       @id @default(cuid())
+  ticketCode       String       @unique
+  title            String
+  description      String       @db.Text
+  category         Category
+  location         String
+  urgency          Urgency      @default(SEDANG)
+  status           ReportStatus @default(MENUNGGU)
+  photoUrl         String       @db.Text
+  resolvedPhotoUrl String?      @db.Text
+  isAnonymous      Boolean      @default(false)
+  upvoteCount      Int          @default(0)
+  userId           String
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
 
-  @@index([category])
-  @@index([isFeatured])
-}
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  upvotes    Upvote[]
+  statusLogs StatusLog[]
+  comments   Comment[]
 
-model Booking {
-  id              String        @id @default(cuid())
-  bookingCode     String        @unique
-  userId          String
-  startDate       DateTime
-  endDate         DateTime
-  totalDays       Int
-  discountAmount  Int           @default(0)
-  totalPrice      Int
-  guaranteeType   String
-  pickupMethod    String
-  notes           String?
-  paymentProofUrl String?
-  status          BookingStatus @default(PENDING)
-  createdAt       DateTime      @default(now())
-
-  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  items   BookingItem[]
-  reviews Review[]
-
-  @@index([userId])
   @@index([status])
-  @@index([startDate, endDate])
+  @@index([category])
+  @@index([userId])
+  @@index([createdAt])
 }
 
-model BookingItem {
-  id          String @id @default(cuid())
-  bookingId   String
-  gearId      String
-  quantity    Int
-  pricePerDay Int
-  subtotal    Int
-
-  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
-  gear    Gear    @relation(fields: [gearId], references: [id], onDelete: Restrict)
-
-  @@index([bookingId])
-  @@index([gearId])
-}
-
-model Review {
+model Upvote {
   id        String   @id @default(cuid())
+  reportId  String
   userId    String
-  gearId    String
-  bookingId String
-  rating    Int
-  comment   String
   createdAt DateTime @default(now())
 
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  gear    Gear    @relation(fields: [gearId], references: [id], onDelete: Cascade)
-  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, gearId, bookingId])
-  @@index([gearId])
+  @@unique([reportId, userId])
+  @@index([reportId])
+  @@index([userId])
+}
+
+model StatusLog {
+  id        String       @id @default(cuid())
+  reportId  String
+  status    ReportStatus
+  note      String       @db.Text
+  updatedBy String
+  createdAt DateTime     @default(now())
+
+  report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  reportId  String
+  userId    String
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+
+  report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
 }

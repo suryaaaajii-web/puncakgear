@@ -8,7 +8,6 @@ export async function POST(request: Request) {
     const name = String(body.name ?? "").trim();
     const email = String(body.email ?? "").trim().toLowerCase();
     const password = String(body.password ?? "");
-    const phone = String(body.phone ?? "").trim();
 
     if (!name || name.length < 2) {
       return NextResponse.json(
@@ -31,13 +30,6 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!phone || phone.length < 8) {
-      return NextResponse.json(
-        { error: "Nomor WhatsApp / telepon wajib diisi (minimal 8 digit)" },
-        { status: 400 }
-      );
-    }
-
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) {
       return NextResponse.json(
@@ -52,14 +44,12 @@ export async function POST(request: Request) {
         name,
         email,
         password: hashedPassword,
-        phone,
         role: "USER",
       },
       select: {
         id: true,
         name: true,
         email: true,
-        phone: true,
         role: true,
         createdAt: true,
       },
